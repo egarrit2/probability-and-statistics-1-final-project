@@ -1,0 +1,228 @@
+\documentclass[12pt]{article}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{booktabs}
+\usepackage{geometry}
+\geometry{margin=1in}
+
+\title{Probability in Dungeons \& Dragons}\\
+\author{by Evan Garrity}
+\date{12/18/25}
+
+\begin{document}
+
+\maketitle
+
+\section*{Dungeons \& Dragons and Probability}
+
+Dungeons \& Dragons (D\&D) is a collaborative tabletop role-playing game in which a group of players create fictional characters and work together to navigate a story guided by a referee known as the Dungeon Master (DM). Unlike traditional board games with fixed paths and predetermined outcomes, D\&D is driven by open-ended decision-making: players describe what their characters attempt to do, and the DM determines the difficulty of those actions within the game world. To resolve uncertainty---whether a character successfully climbs a wall, removes traps, identifies a magical symbol, or persuades someone---the game relies heavily on probability through the use of polyhedral dice.
+
+D\&D uses a full set of specialized dice to introduce randomness into combat, exploration, and spellcasting. These include the d4, d6, d8, d10, and d12, each shaped as a different polyhedron and each producing a uniform distribution over its faces. The d4 is used for small weapon damage or minor healing, the d6 appears in many spells and common attacks, the d8 and d10 handle medium to heavy damage, and the d12 is reserved for high-impact weapons and monster abilities. While these dice determine many numerical outcomes in the game, they are secondary to the twenty-sided die (d20), which governs the most important decisions a character makes.
+
+The d20 is the core probabilistic engine of Dungeons \& Dragons. When a character attempts an action with a meaningful chance of failure, the DM assigns a Difficulty Class (DC), often 5, 10, 15, or 20. The player rolls a d20, adds any bonuses from their character’s abilities, and succeeds if the total meets or exceeds the DC. Because this mechanic determines the outcome of ability checks, attack rolls, and saving throws, understanding the mathematics behind the d20 is essential for analyzing risk and decision-making in D\&D.
+
+\section*{The d20 as a Probability Model}
+
+A twenty-sided die produces a uniform distribution over the integers
+\(\{1,2,\dots,20\}\). Each outcome has probability
+
+
+\[
+P(X = k) = \frac{1}{20}.
+\]
+
+
+
+When a player attempts an action, the success condition is
+
+
+\[
+X + m \ge T,
+\]
+
+
+where \(X\) is the d20 roll, \(m\) is the character’s modifier, and \(T\) is the target number (DC or AC).
+
+This inequality defines a threshold event: success occurs whenever the die lands on one of the values from \(T - m\) up to 20. Because the distribution is uniform, the probability of success is simply the proportion of successful outcomes among the 20 possible results.
+
+\section*{Baseline Success Probabilities}
+
+With no modifier (\(m = 0\)), the success condition becomes
+
+
+\[
+X \ge T.
+\]
+
+
+Thus,
+
+
+\[
+P(X \ge T) = \frac{21 - T}{20}.
+\]
+
+
+
+\begin{center}
+\begin{tabular}{cccc}
+\toprule
+DC \(T\) & Successful Rolls & Count & Probability \\
+\midrule
+5  & 5--20  & 16 & 0.80 \\
+10 & 10--20 & 11 & 0.55 \\
+15 & 15--20 & 6  & 0.30 \\
+20 & 20     & 1  & 0.05 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+These values match gameplay intuition: DC 5 is trivial, DC 10 is slightly favorable, DC 15 is difficult, and DC 20 is a long shot.
+
+\section*{Incorporating Modifiers}
+
+In actual play, characters almost always roll with a modifier \(m\). The success condition becomes
+
+
+\[
+X \ge T - m.
+\]
+
+
+
+Thus, the probability of success is
+
+
+\[
+p(T,m) = \frac{21 - (T - m)}{20}
+       = \frac{21 - T + m}{20},
+\]
+
+
+with probabilities capped between 0 and 1.
+
+\subsection*{Example: DC 15 with different modifiers}
+
+\begin{center}
+\begin{tabular}{ccc}
+\toprule
+Modifier \(m\) & Required Roll & Probability \\
+\midrule
+0  & 15+ & 0.30 \\
++3 & 12+ & 0.45 \\
++5 & 10+ & 0.55 \\
++8 & 7+  & 0.70 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Each +1 modifier increases success probability by 5 percentage points.
+
+\section*{DC and AC: A Unified Probability Structure}
+
+Although D\&D distinguishes between Difficulty Class (DC) and Armor Class (AC), the underlying probability model is identical. In both cases, the player succeeds if
+
+
+\[
+d20 + m \ge T.
+\]
+
+
+
+\section*{A Family of Bernoulli Distributions}
+
+Each d20-based action results in either success or failure. Therefore, every such action can be modeled as a Bernoulli random variable:
+
+
+\[
+Y \sim \text{Bernoulli}(p(T,m)),
+\]
+
+
+where
+
+
+\[
+p(T,m) = \frac{21 - T + m}{20}.
+\]
+
+
+
+\subsection*{Example: Fix \(T = 15\)}
+
+\begin{center}
+\begin{tabular}{cc}
+\toprule
+Modifier \(m\) & Success Probability \(p(15,m)\) \\
+\midrule
+0 & 0.30 \\
+2 & 0.40 \\
+4 & 0.50 \\
+6 & 0.60 \\
+8 & 0.70 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section*{Advantage Mechanic}
+
+ Advantage: roll two d20s and take the higher. Let \(p = p(T,m)\). A character fails only if both rolls fail:
+
+
+\[
+P(\text{fail with Advantage}) = (1 - p)^2.
+\]
+
+
+
+Thus,
+
+
+\[
+p_{\text{insp}}(T,m) = 1 - (1 - p(T,m))^2.
+\]
+
+
+
+\subsection*{Example: DC 15, +3 modifier}
+
+Normal success probability:
+
+
+\[
+p = 0.45.
+\]
+
+
+
+With Advantage:
+
+
+\[
+p_{\text{adv}} = 1 - (0.55)^2 = 0.6975.
+\]
+
+
+
+\section*{Conclusion}
+
+The d20 system at the heart of Dungeons \& Dragons is built on a simple but powerful probability model. Every check, save, and attack is a Bernoulli trial with success probability
+
+
+\[
+p(T,m) = \frac{21 - T + m}{20}.
+\]
+
+
+
+This single formula unifies DCs and ACs, explains how modifiers shift success rates, and provides a foundation for analyzing game mechanics such as Advantage. By viewing these rolls as members of a two-parameter family of Bernoulli distributions, we gain a clear mathematical understanding of risk, skill, and uncertainty in D\&D gameplay.
+
+
+\section*{Resources}
+
+https://medium.com/@marketingdatascience/the-math-behind-the-roll-understanding-probability-through-dungeons-dragons-c8de451aa1cb
+
+https://www.dicegamedepot.com/dice-n-games-blog/dice-odds-for-every-type-d4-d6-d8-d10-d12-d20/?srsltid=AfmBOoo8r4YfVcl_xAk_MpQOorYVriA9SrpzAztpiR0ggoRXLJK1_9om
+
+
+
+\end{document}
